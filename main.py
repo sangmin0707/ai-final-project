@@ -60,38 +60,37 @@ def 정제(행들, 설정):
     return 남김, 버림
 
 
+def 묶기(남김):
+    """(날짜, 분류, 수치) 목록을 분류별 수치 목록으로 묶는다."""
+    묶음 = {}
+    for 날짜, 분류, 값 in 남김:
+        if 분류 not in 묶음:
+            묶음[분류] = []
+        묶음[분류].append(값)
+    return 묶음
+
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
 
+    묶음 = 묶기(남김)
+    합계 = {분류: sum(값들) for 분류, 값들 in 묶음.items()}
+    건수 = {분류: len(값들) for 분류, 값들 in 묶음.items()}
+    최대 = {분류: max(값들) for 분류, 값들 in 묶음.items()}
+
     print()
     print("[분류별 합계]")
-    합계 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 합계:
-            합계[분류] = 0
-        합계[분류] = 합계[분류] + 값
     for 분류 in sorted(합계, key=lambda k: -합계[k]):
         print("  %-12s %10s %s" % (분류, format(합계[분류], ","), 단위))
 
     print()
     print("[분류별 건수]")
-    건수 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 건수:
-            건수[분류] = 0
-        건수[분류] = 건수[분류] + 1
     for 분류 in sorted(건수, key=lambda k: -건수[k]):
         print("  %-12s %10s 건" % (분류, format(건수[분류], ",")))
 
     print()
     print("[분류별 최댓값]")
-    최대 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 최대:
-            최대[분류] = 값
-        if 값 > 최대[분류]:
-            최대[분류] = 값
     for 분류 in sorted(최대, key=lambda k: -최대[k]):
         print("  %-12s %10s %s" % (분류, format(최대[분류], ","), 단위))
 
