@@ -138,6 +138,22 @@ def 찾기_화면(남김, 설정):
         print("  평균   %10s %s" % (format(결과["평균"], ",.1f"), 단위))
 
 
+def 내보내기(남김, 버림, 경로="결과.csv"):
+    """분류별 합계 · 건수 · 최댓값과 버린 이유별 개수를 CSV 파일로 저장한다."""
+    묶음 = 묶기(남김)
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰개 = csv.writer(f)
+        쓰개.writerow(["분류", "합계", "건수", "최댓값"])
+        for 분류 in sorted(묶음, key=lambda k: -sum(묶음[k])):
+            값들 = 묶음[분류]
+            쓰개.writerow([분류, sum(값들), len(값들), max(값들)])
+        쓰개.writerow([])
+        쓰개.writerow(["버린 이유", "개수"])
+        for 이유, 개수 in 버림.items():
+            쓰개.writerow([이유, 개수])
+    return 경로
+
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -152,6 +168,9 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    저장한_파일 = 내보내기(남김, 버림)
+    print()
+    print("결과를 %s 에 저장했습니다." % 저장한_파일)
     찾기_화면(남김, 설정)
 
 
